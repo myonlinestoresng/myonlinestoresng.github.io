@@ -8,7 +8,9 @@
 <meta property="og:title" content="myonlinestore — Dresses, Shoes &amp; Slippers" />
 <meta property="og:description" content="Beautiful dresses, shoes &amp; slippers in lovely styles and colours. Order fast on WhatsApp: 0806 227 3394" />
 <meta property="og:type" content="website" />
-<link rel="icon" href="data:," />
+<meta property="og:image" content="https://myonlinestoresng.github.io/assets/og-image.png" />
+<link rel="icon" type="image/png" sizes="96x96" href="assets/favicon.png" />
+<link rel="apple-touch-icon" sizes="180x180" href="assets/apple-touch-icon.png" />
 <title>myonlinestore — Dresses, Shoes &amp; Slippers</title>
 <link rel="preconnect" href="https://fonts.googleapis.com" />
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
@@ -82,11 +84,9 @@
   }
   .header-in{display:flex;align-items:center;gap:16px;padding-top:12px;padding-bottom:12px}
   .logo{display:flex;align-items:center;gap:11px;text-decoration:none;flex-shrink:0}
-  .logo-mark{
-    width:44px;height:44px;border-radius:12px;background:var(--brand);color:#fff;
-    display:grid;place-items:center;font-family:"Bricolage Grotesque",sans-serif;font-weight:800;font-size:1.35rem;
-  }
+  .logo-mark{height:46px;width:auto;flex-shrink:0}
   .logo-name{font-family:"Bricolage Grotesque",sans-serif;font-weight:800;font-size:1.28rem;letter-spacing:.02em;line-height:1}
+  .logo-my{color:var(--accent)}
   .logo-tag{font-size:.72rem;color:var(--ink-faint);font-weight:600;letter-spacing:.08em;text-transform:uppercase}
   nav.main{display:flex;gap:4px;margin-left:auto}
   nav.main a{
@@ -381,7 +381,7 @@
     nav.main{display:none}
     .wrap{padding:0 14px}
     .logo{gap:8px;min-width:0}
-    .logo-mark{width:37px;height:37px;font-size:1.1rem;border-radius:10px}
+    .logo-mark{height:38px}
     .logo-name{font-size:1rem;white-space:nowrap}
     .logo-tag{display:none}
     .cart-btn{font-size:.88rem;padding:9px 11px;gap:6px;flex-shrink:0}
@@ -418,9 +418,9 @@
 <header class="site">
   <div class="wrap header-in">
     <a class="logo" href="#top" aria-label="myonlinestore home">
-      <span class="logo-mark" aria-hidden="true">M</span>
+      <img class="logo-mark" src="assets/logo-bag.png" alt="" width="192" height="232" />
       <span>
-        <span class="logo-name">myonlinestore</span><br />
+        <span class="logo-name"><span class="logo-my">my</span>onlinestore</span><br />
         <span class="logo-tag">Dresses, Shoes &amp; Slippers</span>
       </span>
     </a>
@@ -594,8 +594,8 @@
     <div class="footer-in">
       <div class="footer-brand">
         <a class="logo" href="#top" style="text-decoration:none">
-          <span class="logo-mark" aria-hidden="true">M</span>
-          <span class="logo-name">myonlinestore</span>
+          <img class="logo-mark" src="assets/logo-bag.png" alt="" width="192" height="232" />
+          <span class="logo-name"><span class="logo-my">my</span>onlinestore</span>
         </a>
         <p>Your shop for beautiful dresses, shoes &amp; slippers — quality at fair prices, ordered fast on WhatsApp.</p>
         <a class="footer-wa" href="https://wa.me/2348062273394?text=Hello%20myonlinestore%2C%20I%20want%20to%20make%20an%20enquiry." target="_blank" rel="noopener">
