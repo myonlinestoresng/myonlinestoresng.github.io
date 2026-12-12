@@ -688,7 +688,7 @@ function waLink(message){
 }
 /* Chosen colour / size / photo per product (this visit only) */
 var selections = {};
-function getSelection(p){
+function getProductPick(p){
   if (!selections[p.id]){
     selections[p.id] = {
       colour: (p.colours && p.colours.length) ? p.colours[0].name : null,
@@ -705,7 +705,7 @@ function variantLabel(colour, size){
   return parts.join(", ");
 }
 function productOrderLink(p){
-  var sel = getSelection(p);
+  var sel = getProductPick(p);
   var variant = variantLabel(sel.colour, sel.size);
   return waLink("Hello myonlinestore, I want to order:\n\n• " + p.name + " — " + formatNaira(p.price) + (variant ? "\n  " + variant : "") + "\n\nPlease confirm availability and delivery. Thank you!");
 }
@@ -778,7 +778,7 @@ function renderProducts(){
       var pct = Math.round((1 - p.price / p.oldPrice) * 100);
       saveHtml = '<span class="old-price">' + formatNaira(p.oldPrice) + '</span> <span class="save">−' + pct + '%</span>';
     }
-    var sel = getSelection(p);
+    var sel = getProductPick(p);
     var mainImg = (p.images && p.images[sel.img]) ? p.images[sel.img] : p.img;
     var thumbsHtml = "";
     if (p.images && p.images.length > 1){
@@ -834,7 +834,7 @@ function findProduct(id){
   return PRODUCTS.find(function(x){ return x.id === id; });
 }
 function refreshCardChoice(card, p){
-  var sel = getSelection(p);
+  var sel = getProductPick(p);
   var mainImg = card.querySelector("[data-main-img]");
   if (mainImg && p.images && p.images[sel.img]) mainImg.src = p.images[sel.img];
   card.querySelectorAll("[data-thumb]").forEach(function(t){
@@ -861,7 +861,7 @@ function refreshCardChoice(card, p){
 }
 function requireSize(card, p){
   if (!p.sizes || !p.sizes.length) return true;
-  if (getSelection(p).size) return true;
+  if (getProductPick(p).size) return true;
   var sizeGroup = card.querySelector('[data-variant="size"]');
   if (sizeGroup){
     sizeGroup.classList.add("needs-choice");
@@ -875,7 +875,7 @@ gridEl.addEventListener("click", function(e){
   if (thumb){
     var tp = findProduct(parseInt(thumb.getAttribute("data-pid"), 10));
     if (tp){
-      getSelection(tp).img = parseInt(thumb.getAttribute("data-thumb"), 10);
+      getProductPick(tp).img = parseInt(thumb.getAttribute("data-thumb"), 10);
       refreshCardChoice(thumb.closest("[data-card]"), tp);
     }
     return;
@@ -884,7 +884,7 @@ gridEl.addEventListener("click", function(e){
   if (colourBtn){
     var cp = findProduct(parseInt(colourBtn.getAttribute("data-pid"), 10));
     if (cp){
-      var csel = getSelection(cp);
+      var csel = getProductPick(cp);
       csel.colour = colourBtn.getAttribute("data-colour");
       var match = (cp.colours || []).find(function(c){ return c.name === csel.colour; });
       if (match && typeof match.img === "number") csel.img = match.img;
@@ -896,7 +896,7 @@ gridEl.addEventListener("click", function(e){
   if (sizeBtn){
     var sp = findProduct(parseInt(sizeBtn.getAttribute("data-pid"), 10));
     if (sp){
-      getSelection(sp).size = parseInt(sizeBtn.getAttribute("data-size"), 10);
+      getProductPick(sp).size = parseInt(sizeBtn.getAttribute("data-size"), 10);
       refreshCardChoice(sizeBtn.closest("[data-card]"), sp);
     }
     return;
@@ -1003,7 +1003,7 @@ function showToast(msg){
 }
 function addToCart(id){
   var p = findProduct(id);
-  var sel = p ? getSelection(p) : { colour: null, size: null };
+  var sel = p ? getProductPick(p) : { colour: null, size: null };
   var key = id + "|" + (sel.colour || "") + "|" + (sel.size || "");
   if (!cart[key]) cart[key] = { id: id, colour: sel.colour, size: sel.size, qty: 0 };
   cart[key].qty++;
