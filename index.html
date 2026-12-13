@@ -158,9 +158,52 @@
 
   /* ---------- Shop ---------- */
   .shop{padding:52px 0 8px}
-  .shop-head{display:flex;flex-wrap:wrap;align-items:end;justify-content:space-between;gap:14px}
+  .shop-head{display:grid;grid-template-columns:minmax(0,1fr) minmax(320px,460px);align-items:center;gap:28px}
   .shop-head h2{font-size:clamp(1.7rem,3.4vw,2.4rem);font-weight:800}
   .shop-head p{color:var(--ink-soft);margin-top:6px;max-width:36rem}
+
+  /* ---------- Sliding pictures (fills the space beside the shop heading) ---------- */
+  .shop-head>*{min-width:0}
+  .slide-show{
+    position:relative;overflow:hidden;border-radius:20px;background:var(--surface-2);
+    border:1px solid var(--line);box-shadow:var(--shadow);aspect-ratio:16/10;min-height:220px;
+    width:100%;max-width:100%;box-sizing:border-box;min-width:0;
+  }
+  .slide-track{height:100%}
+  .slide{position:relative;height:100%;line-height:0;animation:slideIn .55s ease}
+  .slide.from-left{animation-name:slideInLeft}
+  @keyframes slideIn{from{transform:translateX(28px);opacity:.35}to{transform:translateX(0);opacity:1}}
+  @keyframes slideInLeft{from{transform:translateX(-28px);opacity:.35}to{transform:translateX(0);opacity:1}}
+  .slide img{width:100%;height:100%;object-fit:cover;object-position:center}
+  .slide-cap{
+    position:absolute;left:0;right:0;bottom:0;line-height:1.3;color:#fff;
+    padding:34px 16px 14px;display:flex;align-items:end;justify-content:space-between;gap:12px;
+    background:linear-gradient(to top,rgba(5,28,16,.88),rgba(5,28,16,.45) 55%,transparent);
+  }
+  .slide-cap .sc-name{font-weight:800;font-size:1rem}
+  .slide-cap .sc-price{color:#ffc95e;font-weight:800;font-size:1.05rem;white-space:nowrap}
+  .slide-cap a{
+    background:var(--wa);color:#fff;text-decoration:none;font-weight:800;font-size:.85rem;
+    border-radius:10px;padding:9px 13px;white-space:nowrap;display:inline-flex;align-items:center;min-height:2.5rem;
+  }
+  .slide-cap a:hover{background:var(--wa-dark)}
+  .slide-btn{
+    position:absolute;top:50%;transform:translateY(-50%);z-index:2;width:42px;height:42px;
+    border-radius:50%;border:none;background:rgba(255,255,255,.92);color:var(--brand-dark);
+    font-size:1.25rem;font-weight:800;display:grid;place-items:center;box-shadow:var(--shadow-sm);
+  }
+  .slide-btn:hover{background:#fff}
+  .slide-prev{left:10px}.slide-next{right:10px}
+  .slide-dots{position:absolute;top:12px;right:14px;z-index:2;display:flex;gap:6px}
+  .slide-dots button{
+    width:9px;height:9px;min-height:9px;padding:0;border-radius:999px;border:none;
+    background:rgba(255,255,255,.55);box-shadow:0 1px 4px rgba(0,0,0,.35);
+  }
+  .slide-dots button.active{background:var(--accent);width:24px}
+  @media (max-width:900px){
+    .shop-head{grid-template-columns:minmax(0,1fr);gap:18px}
+    .slide-show{aspect-ratio:16/9}
+  }
   .shop-tools{
     display:flex;flex-wrap:wrap;gap:12px;align-items:center;margin-top:24px;
     background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);
@@ -387,6 +430,9 @@
     .footer-in{grid-template-columns:1fr}
   }
   @media (max-width:640px){
+    .slide-cap{padding:28px 12px 12px}
+    .slide-cap .sc-name{font-size:.9rem}
+    .slide-cap a{padding:8px 10px;font-size:.82rem}
     nav.main{display:none}
     .wrap{padding:0 14px}
     .logo{gap:8px;min-width:0}
@@ -406,6 +452,7 @@
   @media (prefers-reduced-motion: reduce){
     html{scroll-behavior:auto}
     .drawer,.overlay,.toast,.btn{transition:none}
+    .slide{animation:none}
   }
 </style>
 <script src="copyguard.js" defer></script>
@@ -509,6 +556,12 @@
         <div>
           <h2>Shop myonlinestore</h2>
           <p>Beautiful dresses, shoes and slippers in different styles and colours. Tap <b>Order</b> to buy any item instantly on WhatsApp, or add items to your cart and send one order.</p>
+        </div>
+        <div class="slide-show" id="slideShow" aria-roledescription="carousel" aria-label="Pictures of products in the store">
+          <div class="slide-track" id="slideTrack"></div>
+          <button type="button" class="slide-btn slide-prev" id="slidePrev" aria-label="Previous picture">‹</button>
+          <button type="button" class="slide-btn slide-next" id="slideNext" aria-label="Next picture">›</button>
+          <div class="slide-dots" id="slideDots" role="group" aria-label="Choose a picture"></div>
         </div>
       </div>
 
@@ -742,6 +795,60 @@ var cart = {};            // "id|colour|size" -> { id, colour, size, qty }
 var activeCategory = "All";
 var searchTerm = "";
 var sortMode = "featured";
+
+/* ---------- Sliding pictures beside the shop heading ---------- */
+(function(){
+  var track = document.getElementById("slideTrack");
+  var dotsEl = document.getElementById("slideDots");
+  var showEl = document.getElementById("slideShow");
+  if (!track || !PRODUCTS.length) return;
+  dotsEl.innerHTML = PRODUCTS.map(function(p, i){
+    return '<button type="button" data-slide="' + i + '" aria-label="Picture ' + (i + 1) + ' of ' + PRODUCTS.length + '"></button>';
+  }).join("");
+  var dots = Array.prototype.slice.call(dotsEl.children);
+  var index = 0, timer = null;
+  var reduceMotion = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  function go(i, fromLeft){
+    index = (i + PRODUCTS.length) % PRODUCTS.length;
+    var p = PRODUCTS[index];
+    track.innerHTML = '<div class="slide' + (fromLeft ? " from-left" : "") + '">' +
+      '<img src="' + esc(p.img) + '" alt="' + esc(p.name) + '" />' +
+      '<div class="slide-cap"><span><span class="sc-name">' + esc(p.name) + '</span><br />' +
+      '<span class="sc-price">' + formatNaira(p.price) + '</span></span>' +
+      '<a href="' + esc(productOrderLink(p)) + '" target="_blank" rel="noopener">Order \u2192</a></div></div>';
+    dots.forEach(function(d, j){ d.classList.toggle("active", j === index); });
+  }
+  function play(){
+    stop();
+    if (!reduceMotion) timer = setInterval(function(){ go(index + 1); }, 3500);
+  }
+  function stop(){ if (timer){ clearInterval(timer); timer = null; } }
+  document.getElementById("slidePrev").addEventListener("click", function(){ go(index - 1, true); play(); });
+  document.getElementById("slideNext").addEventListener("click", function(){ go(index + 1); play(); });
+  dotsEl.addEventListener("click", function(e){
+    var b = e.target.closest("[data-slide]");
+    if (b){ go(Number(b.getAttribute("data-slide"))); play(); }
+  });
+  showEl.addEventListener("mouseenter", stop);
+  showEl.addEventListener("mouseleave", play);
+  showEl.addEventListener("focusin", stop);
+  showEl.addEventListener("focusout", play);
+  var touchX = null;
+  showEl.addEventListener("touchstart", function(e){ touchX = e.touches[0].clientX; stop(); }, { passive: true });
+  showEl.addEventListener("touchend", function(e){
+    if (touchX !== null){
+      var dx = e.changedTouches[0].clientX - touchX;
+      if (Math.abs(dx) > 40) go(index + (dx < 0 ? 1 : -1), dx > 0);
+      touchX = null;
+    }
+    play();
+  }, { passive: true });
+  document.addEventListener("visibilitychange", function(){
+    if (document.hidden) stop(); else play();
+  });
+  go(0);
+  play();
+})();
 
 /* ---------- Render: filters ---------- */
 var filtersEl = document.getElementById("filters");
